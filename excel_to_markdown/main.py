@@ -31,6 +31,7 @@ def excel_to_markdown(excel_file, sheet_name=0):
         sheet_name=sheet_name,
         header=headers_row,
         usecols=usecols,
+        dtype=object,
         engine='openpyxl'
     )
 
