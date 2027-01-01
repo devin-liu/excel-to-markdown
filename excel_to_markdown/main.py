@@ -56,8 +56,8 @@ def process_file(input_file, output_dir):
     """
     try:
         # Load the Excel file to get all sheet names
-        excel = pd.ExcelFile(input_file, engine='openpyxl')
-        sheet_names = excel.sheet_names
+        with pd.ExcelFile(input_file, engine='openpyxl') as excel:
+            sheet_names = excel.sheet_names
 
         # Iterate through each sheet in the Excel file
         for sheet in sheet_names:

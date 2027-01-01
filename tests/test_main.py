@@ -47,6 +47,21 @@ def output_directory():
         yield Path(tmpdir)
 
 
+def test_close_workbook_before_converting_sheets(tmp_path, mocker):
+    workbook = mocker.patch('pandas.ExcelFile').return_value
+    workbook.__enter__.return_value = workbook
+    workbook.sheet_names = ['Sheet1']
+
+    def convert(path, sheet):
+        workbook.__exit__.assert_called_once()
+        return 'table'
+
+    mocker.patch('excel_to_markdown.main.excel_to_markdown', side_effect=convert)
+    process_file(tmp_path / 'report.xlsx', tmp_path)
+    workbook.__exit__.assert_called_once()
+    assert (tmp_path / 'report_Sheet1.md').read_text() == 'table'
+
+
 def test_process_file_auto_detect(sample_excel_file, output_directory, mocker):
     # Mock the input function to avoid interactive prompts
     # Since automatic detection should succeed for Sheet1
