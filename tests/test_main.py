@@ -100,6 +100,23 @@ def test_excel_to_markdown_manual_input(sample_excel_file, mocker):
     assert markdown == expected_markdown
 
 
+def test_blank_cells_preserve_integer_and_text_values(tmp_path):
+    path = tmp_path / "inventory.xlsx"
+    pd.DataFrame({
+        "Code": ["001", "002", "003"],
+        "Units": [None, 10, 20],
+        "Price": [1.25, 2, None],
+    }).to_excel(path, index=False, engine="openpyxl")
+
+    assert excel_to_markdown(path) == (
+        "| Code | Units | Price |\n"
+        "| --- | --- | --- |\n"
+        "| 001 |  | 1.25 |\n"
+        "| 002 | 10 | 2 |\n"
+        "| 003 | 20 |  |\n"
+    )
+
+
 def test_create_output_filename():
     # Test the utility function for creating output filenames
 
