@@ -4,6 +4,17 @@ from excel_to_markdown.markdown_generator import dataframe_to_markdown
 
 
 class TestMarkdownGenerator(unittest.TestCase):
+    def test_delimiters_in_headers_and_values(self):
+        df = pd.DataFrame([["red|blue", "one\r\ntwo\nthree\rfour"], [None, 3]],
+                          columns=["A|B", "Line\nbreak"], dtype=object)
+        expected = (
+            "| A\\|B | Line<br>break |\n"
+            "| --- | --- |\n"
+            "| red\\|blue | one<br>two<br>three<br>four |\n"
+            "|  | 3 |\n"
+        )
+        self.assertEqual(dataframe_to_markdown(df), expected)
+
     def test_dataframe_to_markdown_basic(self):
         # Test with a basic DataFrame
         data = {
